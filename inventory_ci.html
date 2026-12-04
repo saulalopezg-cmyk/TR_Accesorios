@@ -18,15 +18,14 @@
   <script src="js/main.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
-  <script type="module">
+  <script type="module">    
     let modoEdicion = false;
     let idProductoEditado = null;
-
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
     import {
       getAuth,
       onAuthStateChanged,
-      signOut
+      signOut 
     } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
     import {
       getDatabase,
@@ -39,7 +38,7 @@
     import {
   getStorage,
   ref as sRef,
-  uploadBytes,
+  uploadBytes,    
   getDownloadURL
 } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-storage.js";
     const firebaseConfig = {
@@ -51,13 +50,11 @@
   messagingSenderId: "927871540022",
   appId: "1:927871540022:web:eb4a9a446cc0a6530a7197"
 };
-
 const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
     const storage = getStorage(app);
     const filtroProducto = document.getElementById("filtroProducto");
-
     function registrarAccion(accion, modulo, detalles = {}) {
   const user = auth.currentUser;
   if (!user) return;
@@ -71,14 +68,12 @@ const app = initializeApp(firebaseConfig);
   };
   push(ref(db, "registros_ci"), registros_ci);
 }
-   
     onAuthStateChanged(auth, (user) => {
       if (!user) {
         Swal.fire("Sesión cerrada", "Debes iniciar sesión para acceder", "info")
           .then(() => window.location.href = "index.html");
       }
     });
-
     window.logout = function () {
       signOut(auth).then(() => {
         window.location.href = "index.html";
@@ -94,29 +89,24 @@ const app = initializeApp(firebaseConfig);
       const precioTope = parseFloat(document.getElementById("productMaxPrice").value.trim());
       const proveedor = document.getElementById("productSupplier").value.trim();
       const file = document.getElementById("productImage").files[0];
-
 if (file && !file.type.startsWith("image/")) {
   Swal.fire("Archivo no válido", "Debes seleccionar una imagen", "warning");
   return;
 }
-
       if (!codigo || !nombre || isNaN(cantidad) || isNaN(precioSugerido) || isNaN(precioTope)) {
         Swal.fire("Campos requeridos", "Código, nombre, cantidad y precios son obligatorios", "warning");
         return;
       }
-
       let imageUrl = "";
       if (file) {
         const extension = file.name.split('.').pop();
 const nombreArchivo = `${codigo}_${Date.now()}.${extension}`;
 const storageRef = sRef(storage, "productos_ci/" + nombreArchivo);
-
 await uploadBytes(storageRef, file, {
   contentType: file.type
 });
         imageUrl = await getDownloadURL(storageRef);
       }
-
       let producto = {
         codigo,
         nombre,
@@ -125,7 +115,6 @@ await uploadBytes(storageRef, file, {
         precioTope,
         proveedor,
       };
-
       if (file) {
         producto.imagen = imageUrl;
       } else if (modoEdicion) {
@@ -134,49 +123,38 @@ await uploadBytes(storageRef, file, {
       } else {
         producto.imagen = "";
       }
-
       const idFinal = modoEdicion ? idProductoEditado : codigo;
       await set(ref(db, "productos_ci/" + idFinal), producto);
-
       registrarAccion(modoEdicion ? "editó un producto" : "registró un producto", "inventario", producto);
-
       Swal.fire("Éxito", modoEdicion ? "Producto actualizado" : "Producto guardado", "success");
       document.getElementById("form-product").reset();
       document.getElementById("previewImage").style.display = "none";
       modoEdicion = false;
       idProductoEditado = null;
     });
-  
     // Mostrar productos
     const lista = document.getElementById("product-list");
     let productosData = {};
-
 onValue(ref(db, "productos_ci"), (snapshot) => {
   productosData = snapshot.val() || {};
   renderProductos();
 });
-
 if (filtroProducto) {
       filtroProducto.addEventListener("input", renderProductos);
     }
-
 function renderProductos() {
       const texto = (filtroProducto?.value || "").toLowerCase();
       lista.innerHTML = "";
-
       Object.entries(productosData).forEach(([id, prod]) => {
         const nombre = prod.nombre?.toLowerCase() || "";
         const codigo = prod.codigo?.toLowerCase() || "";
         if (texto && !nombre.includes(texto) && !codigo.includes(texto)) return;
-
         const item = document.createElement("div");
         item.className = "mdl-list__item mdl-list__item--three-line";
         item.style.position = "relative";
-
         const imagenHTML = prod.imagen
           ? `<img src="${prod.imagen}" alt="${prod.nombre}" style="width:50px;height:50px;border-radius:4px;margin-right:10px;vertical-align:middle;" />`
           : `<img src="assets/img/default.png" alt="Sin imagen" style="width:50px;height:50px;border-radius:4px;margin-right:10px;vertical-align:middle;" />`;
-
         item.innerHTML = `
           <span class="mdl-list__item-primary-content">
             ${imagenHTML}
@@ -208,25 +186,22 @@ function renderProductos() {
             </ul>
           </span>
         `;
-
         // menu
         const btnMenu = item.querySelector(".menu-btn");
         const menu = item.querySelector(`#menu-${id}`);
         btnMenu.addEventListener("click", (e) => {
           e.preventDefault();
-          document.querySelectorAll(".options-menu").forEach(m => {
+          document.querySelectorAll(".options-menu").forEach(m => { 
             if (m !== menu) m.style.display = "none";
           });
           menu.style.display = menu.style.display === "block" ? "none" : "block";
         });
-
         // click fuera cierra menus
         document.addEventListener("click", (e) => {
           if (!item.contains(e.target)) {
             menu.style.display = "none";
           }
         });
-
         // eliminar producto
         item.querySelector(".delete-product").addEventListener("click", (e) => {
           e.preventDefault();
@@ -251,13 +226,11 @@ function renderProductos() {
             }
           });
         });
-
         // editar producto (rellena formulario)
         item.querySelector(".edit-product").addEventListener("click", async (e) => {
           e.preventDefault();
           const prod = productosData[id];
           if (!prod) return;
-
           const map = [
             ["productCode", prod.codigo || ""],
             ["productName", prod.nombre || ""],
@@ -266,7 +239,6 @@ function renderProductos() {
             ["productMaxPrice", prod.precioTope || ""],
             ["productSupplier", prod.proveedor || ""]
           ];
-
           map.forEach(([inputId, value]) => {
             const input = document.getElementById(inputId);
             if (input) {
@@ -274,52 +246,40 @@ function renderProductos() {
               input.parentElement?.classList?.add("is-dirty");
             }
           });
-
           const preview = document.getElementById("previewImage");
           preview.src = prod.imagen || "assets/img/default.png";
           preview.style.display = "block";
-
           modoEdicion = true;
           idProductoEditado = id;
-
           const tabLink = document.querySelector('[href="#tabNewProduct"]');
           if (tabLink) tabLink.click();
         });
-
         lista.appendChild(item);
       });
     }
-
       // preview imagen subida
-    
     document.getElementById("productImage").addEventListener("change", (e) => {
   const preview = document.getElementById("previewImage");
   const file = e.target.files[0];
-
   if (file) {
     const reader = new FileReader();
-
     reader.onload = function (event) {
       preview.src = event.target.result;
       preview.style.display = "block";
     };
-
     reader.readAsDataURL(file);
   } else {
     preview.src = "";
     preview.style.display = "none";
   }
 });
-  
         // generar PDF con imágenes
     document.getElementById("btn-pdf").addEventListener("click", async () => {
       const doc = new window.jspdf.jsPDF();
       const logoUrl = "assets/img/logo.jpg";
-
       const logo = new Image();
       logo.crossOrigin = "anonymous";
       logo.src = logoUrl;
-
       logo.onload = async () => {
         // Encabezado
         doc.addImage(logo, "JPEG", 15, 10, 20, 20);
@@ -328,7 +288,6 @@ function renderProductos() {
         doc.text("INVENTARIO CI– TR ACCESORIOS", 40, 20);
         doc.setFontSize(10);
         doc.text("Fecha: " + fecha, 40, 27);
-
         // Cuerpo de tabla
         const snapshot = await get(ref(db, "productos_ci"));
         const productos = snapshot.val();
@@ -336,7 +295,6 @@ function renderProductos() {
           Swal.fire("Nada para imprimir", "No hay productos en inventario", "info");
           return;
         }
-
         const rows = [];
         for (const [id, prod] of Object.entries(productos)) {
           rows.push([
@@ -348,7 +306,6 @@ function renderProductos() {
             prod.proveedor || ""
           ]);
         }
-
         doc.autoTable({
           startY: 35,
           head: [["Código", "Nombre", "Cantidad", "Sugerido", "Tope", "Proveedor"]],
@@ -361,13 +318,11 @@ function renderProductos() {
             1: { cellWidth: 60 }
           }
         });
-
         // Inserción de miniaturas
         let y = doc.lastAutoTable.finalY + 8;
         doc.setFontSize(12);
         doc.text("Vista previa de productos:", 14, y);
         y += 6;
-
         for (const [id, prod] of Object.entries(productos)) {
           if (prod.imagen) {
             try {
@@ -384,13 +339,11 @@ function renderProductos() {
               // si la imagen cargó correctamente, la agregamos (si no, se salta)
               if (img.width && img.height) {
 let formato = "JPEG";
-
 if (prod.imagen.toLowerCase().includes("png")) {
   formato = "PNG";
 } else if (prod.imagen.toLowerCase().includes("webp")) {
   formato = "WEBP";
 }
-
 doc.addImage(img, formato, 14, y, 20, 20);                doc.setFontSize(10);
                 const nombreTexto = `${prod.nombre} (${prod.codigo})`;
                 // ajuste de texto si es muy largo
@@ -407,10 +360,8 @@ doc.addImage(img, formato, 14, y, 20, 20);                doc.setFontSize(10);
             }
           }
         }
-
         doc.save("inventario_tr_accesorios.pdf");
       };
-
       logo.onerror = () => {
         // si no se carga el logo, igual intentamos generar la tabla y las imágenes
         (async () => {
@@ -443,7 +394,6 @@ doc.addImage(img, formato, 14, y, 20, 20);                doc.setFontSize(10);
         })();
       };
     });
-
   </script>
 </head>
 <body>
@@ -462,7 +412,6 @@ doc.addImage(img, formato, 14, y, 20, 20);                doc.setFontSize(10);
     </div>
   </div>
   <!-- Aquí podrías insertar tu barra lateral si la tienes como componente -->
-
   <section class="full-width navLateral">
     <div class="full-width navLateral-bg btn-menu"></div>
     <div class="full-width navLateral-body">
@@ -491,7 +440,6 @@ doc.addImage(img, formato, 14, y, 20, 20);                doc.setFontSize(10);
           <li><a href="providers_ci.html" class="full-width"><div class="navLateral-body-cl"><i class="zmdi zmdi-truck"></i></div><div class="navLateral-body-cr hide-on-tablet">Proveedores</div></a></li>
           <li><a href="ventas_ci.html" class="full-width"><div class="navLateral-body-cl"><i class="zmdi zmdi-shopping-cart"></i></div><div class="navLateral-body-cr hide-on-tablet">Ventas</div></a></li>
           		<li><a href="dashboard_ci.html" class="full-width active"><div class="navLateral-body-cl"><i class="zmdi zmdi-chart"></i></div><div class="navLateral-body-cr hide-on-tablet">Dashboard</div></a></li>
-
           <li><a href="cuentas-cobrar_ci.html" class="full-width"><div class="navLateral-body-cl"><i class="zmdi zmdi-balance-wallet"></i></div><div class="navLateral-body-cr hide-on-tablet">Cuentas por cobrar</div></a></li>
           </ul>
       </nav>
@@ -551,8 +499,7 @@ doc.addImage(img, formato, 14, y, 20, 20);                doc.setFontSize(10);
             </div>
           </div>
         </div>
-      </div>
-	
+      </div>	
       <!-- Listado -->
       <div class="mdl-tabs__panel" id="tabListProduct">
         <div class="mdl-grid">
@@ -564,9 +511,7 @@ doc.addImage(img, formato, 14, y, 20, 20);                doc.setFontSize(10);
                 <input type="text" id="filtroProducto" placeholder="Buscar producto..." class="mdl-textfield__input" style="width: 300px; padding: 8px;" />
                 </div>
                 <div class="mdl-list" id="product-list">
-					
                   <!-- Productos se insertan aquí dinámicamente -->
-				   
                 </div>
               </div>
             </div>

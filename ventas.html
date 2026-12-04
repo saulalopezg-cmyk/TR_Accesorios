@@ -202,9 +202,9 @@
                 </table>
               </div>
               <p class="text-center">
-                <button id="btn-finalizarVenta" class="mdl-button mdl-button--raised mdl-button--colored">
-                  Finalizar venta
-                </button>
+                <button type="button" id="btn-finalizarVenta" class="mdl-button mdl-button--raised mdl-button--colored">
+    Finalizar venta
+</button>
               </p>
 </form>
   </div>
@@ -562,7 +562,8 @@ formaPagoInput.addEventListener("change", () => {
 
   if (window.componentHandler) componentHandler.upgradeDom();
 });
-  document.getElementById("btn-finalizarVenta").addEventListener("click", async () => {
+  document.getElementById("btn-finalizarVenta").addEventListener("click", async (e) => {
+    e.preventDefault();
     
 const clienteTexto = clienteInput.value.trim();
 const vendedor = vendedorInput.value.trim();
